@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI2Word</title>
+  <link rel="stylesheet" href="popup.css">
+  <script defer src="popup.js"></script>
+</head>
+<body>
+  <header>
+    <h1><img src="icons/64.png" width="32" height="32" alt="">AI2Word</h1>
+    <nav aria-label="工作区"><button id="single" aria-pressed="true">单篇</button><button id="multi" aria-pressed="false">合集 <span id="count">0</span></button></nav>
+  </header>
+  <main>
+    <section id="article" class="pane" aria-label="单篇">
+      <div class="tools">
+        <strong id="source">Markdown</strong>
+        <button id="example" class="link">试用示例</button>
+        <button id="import" class="link">导入</button>
+        <input id="file" type="file" accept=".md,.markdown,.txt,text/plain,text/markdown" hidden>
+        <button id="switch" class="link" aria-pressed="false">预览</button>
+      </div>
+      <textarea id="editor" spellcheck="false" aria-label="待导出的 Markdown" placeholder="选中网页内容后打开插件，或在这里粘贴回答。&#10;&#10;支持 Markdown 标题、列表、表格和 LaTeX 公式。"></textarea>
+      <article id="preview" aria-label="排版预览" hidden></article>
+      <div class="meta"><span id="hint">只在本机处理</span><span id="length">0 字</span></div>
+    </section>
+    <section id="collection" class="pane" aria-label="合集内容" hidden>
+      <div class="tools"><strong>按加入顺序排版</strong><button id="undo" class="link">撤销上一条</button><button id="clear" class="link danger">清空</button></div>
+      <ol id="list"></ol>
+      <p id="empty" hidden>合集还是空的<br>在单篇中点「加入合集」即可连续收集回答。</p>
+      <div class="meta">合集保存在此浏览器，清空不会删除已下载的文件。</div>
+    </section>
+    <div class="row">
+      <h2>排版模板</h2>
+      <button class="link edit" id="settings"><svg viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.3"/><circle cx="15" cy="17" r="2.3"/></svg>编辑模板</button>
+    </div>
+    <div class="templates" role="group" aria-label="排版模板">
+      <button data-mode="homework"><svg viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6m-6 4h5"/></svg>课程作业</button>
+      <button data-mode="exam"><svg viewBox="0 0 24 24"><path d="M12 6Q6 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>开卷考试</button>
+      <button data-mode="paper"><svg viewBox="0 0 24 24"><path d="m1 9 11-5 11 5-11 5zM6 12v5q6 4 12 0v-5M2 10v7"/></svg>学术论文</button>
+      <button data-mode="finance"><svg viewBox="0 0 24 24"><path d="M4 20h16M5 16v-4h2v4zm6 0V7h2v9zm6 0V3h2v13z"/></svg>金融研报</button>
+    </div>
+    <p id="spec"></p>
+    <div class="actions">
+      <button id="add"><svg viewBox="0 0 24 24"><path d="M6 6V3h15v15h-3"/><rect x="3" y="7" width="14" height="14" rx="2"/><path d="M7 14h6m-3-3v6"/></svg>加入合集</button>
+      <button id="download" class="primary"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 14v6h16v-6"/></svg><span id="downloadLabel">导出 Word</span></button>
+    </div>
+    <div id="status" role="status" aria-live="polite"></div>
+  </main>
+  <dialog id="custom">
+    <form id="template">
+      <h2 id="editTitle">编辑模板</h2>
+      <label>中文字体<input name="font" maxlength="96" required></label>
+      <div class="grid">
+        <label>西文字体<input name="latin" maxlength="96" required></label>
+        <label>标题字体<input name="heading" maxlength="96" required></label>
+        <label>字号（磅）<input name="size" type="number" min="8" max="26" step="0.5" required></label>
+        <label>行距（倍）<input name="spacing" type="number" min="1" max="3" step="0.01" required></label>
+      </div>
+      <fieldset><legend>页边距（毫米）</legend><div class="grid four">
+        <label>上<input name="top" type="number" min="8" max="50" step="0.1" required></label>
+        <label>下<input name="bottom" type="number" min="8" max="50" step="0.1" required></label>
+        <label>左<input name="left" type="number" min="8" max="50" step="0.1" required></label>
+        <label>右<input name="right" type="number" min="8" max="50" step="0.1" required></label>
+      </div></fieldset>
+      <label><input name="numbers" type="checkbox"> 独立公式连续编号</label>
+      <footer><button id="reset" type="button" class="link">恢复默认</button><button id="cancel" type="button">取消</button><button class="primary">保存</button></footer>
+    </form>
+  </dialog>
+  <dialog id="confirm">
+    <h2>清空浏览器中的合集？</h2>
+    <p>收集的回答将从本地移除。已下载的 Word 文档会保留。</p>
+    <footer><button id="keep" autofocus>取消</button><button id="remove" class="danger">确认清空</button></footer>
+  </dialog>
+</body>
+</html>

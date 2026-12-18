@@ -1,0 +1,20 @@
+AI2Word 1.0.0  |  Offline desktop edition
+
+This build contains CPython, python-docx, lxml, typing_extensions, the PyInstaller bootloader,
+and the independent Pandoc executable. The native Mac UI uses SwiftUI and AppKit.
+
+Source checkout only (icon generation and alternate Qt desktop UI)
+Qt for Python 6.10.3 and Qt 6.10.3
+Copyright The Qt Company Ltd. and contributors. Qt libraries are dynamically linked.
+https://code.qt.io/cgit/pyside/pyside-setup.git/tag/?h=v6.10.3
+https://download.qt.io/archive/qt/6.10/6.10.3/submodules/
+https://www.qt.io/licensing/open-source-lgpl-obligations
+
+Pandoc 3.9 is invoked as a subprocess. Copyright 2006–2025 John MacFarlane and contributors.
+https://pandoc.org/  https://github.com/jgm/pandoc/releases/tag/3.9
+https://github.com/jgm/pandoc/archive/refs/tags/3.9.tar.gz
+
+Versions and additional project references
+https://www.python.org/  https://python-docx.readthedocs.io/
+https://lxml.de/  https://pypi.org/project/typing-extensions/
+https://pyinstaller.org/
