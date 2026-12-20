@@ -1,6 +1,6 @@
-AI2Word 1.0.0  |  Offline desktop edition
+AI2Word 1.1.0  |  Offline desktop edition
 
-This build contains CPython, python-docx, lxml, typing_extensions, the PyInstaller bootloader,
+This build contains CPython, python-docx, lxml, typing_extensions, pypdf, the PyInstaller bootloader,
 and the independent Pandoc executable. The native Mac UI uses SwiftUI and AppKit.
 
 Source checkout only (icon generation and alternate Qt desktop UI)
@@ -18,3 +18,7 @@ Versions and additional project references
 https://www.python.org/  https://python-docx.readthedocs.io/
 https://lxml.de/  https://pypi.org/project/typing-extensions/
 https://pyinstaller.org/
+https://pypi.org/project/pypdf/
+
+OneMorePage uses a separate LibreOffice installation for pagination.
+LibreOffice is not included in the application.

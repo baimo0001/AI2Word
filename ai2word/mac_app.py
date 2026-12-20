@@ -15,8 +15,16 @@ from .config import PRESETS, Settings, Template
 from .export import Exporter
 
 
-def handle(request: dict) -> dict:
+def handle(request: dict, progress=None) -> dict:
     """Leave validation, persistence, locks and formatting in the shared engine."""
+    if request["action"] == "optimize":
+        from .onemorepage import optimize
+        job = request["pageJob"]
+        preview = Path(job["preview"])
+        result = optimize(job["source"], job.get("target"), ranges=job.get("ranges"),
+                          expected_hash=job.get("expected_hash"), preview=preview,
+                          progress=progress, cancelled=(preview / "cancel").exists)
+        return {"pagination": asdict(result)}
     cfg = Settings()
     engine = Exporter(cfg)
     action = request["action"]
@@ -52,8 +60,13 @@ def handle(request: dict) -> dict:
 
 def serve_request():
     """stdin avoids exposing clipboard contents in command-line arguments."""
+    def update(trials, pages):
+        sys.stdout.buffer.write(json.dumps(dict(trials=trials, pages=pages)).encode() + b"\n")
+        sys.stdout.buffer.flush()
+
     try:
-        reply = handle(json.loads(sys.stdin.buffer.read()))
+        request = json.loads(sys.stdin.buffer.read())
+        reply = handle(request, update if request.get("pageJob") else None)
     except Exception as err:
         reply = {"error": str(err) or type(err).__name__}
     sys.stdout.buffer.write(json.dumps(reply, default=str, ensure_ascii=False).encode("utf-8"))

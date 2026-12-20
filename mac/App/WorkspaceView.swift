@@ -25,6 +25,7 @@ struct WorkspaceView: View {
             WindowObserver { window in
                 model.window = window
                 model.openMainWindow = { openWindow(id: "workspace") }
+                model.openPageWindow = { openWindow(id: "onemorepage") }
             }
             GeometryReader { proxy in
                 Color.clear.onChange(of: proxy.size.width, initial: true) { _, width in
@@ -49,7 +50,7 @@ struct WorkspaceView: View {
         } isTargeted: { dropping = $0 }
         .overlay {
             if dropping && model.canExport {
-                Label("导入 Markdown 或文本文件", systemImage: "square.and.arrow.down")
+                Label("导入文字或优化 Word 页数", systemImage: "square.and.arrow.down")
                     .font(.title3).padding(24).background(.regularMaterial, in: .rect(cornerRadius: 20))
                     .allowsHitTesting(false)
             }

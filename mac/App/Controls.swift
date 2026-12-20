@@ -49,6 +49,20 @@ struct Controls: View {
                     }
                 }
                 .padding(.horizontal, 9)
+                Divider().padding(.horizontal, 8).padding(.vertical, 13)
+                Button { model.oneMorePage() } label: {
+                    HStack(spacing: 12) {
+                        Image(systemName: "doc.text.magnifyingglass").type(21)
+                            .foregroundStyle(Color.actionInk).frame(width: 32)
+                            .accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("就差两行").type(14, .semibold)
+                            Text("调整 Word 文档页数").type(12).foregroundStyle(Color.captionInk)
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right").foregroundStyle(.secondary).accessibilityHidden(true)
+                    }.padding(.horizontal, 11).padding(.vertical, 8)
+                }.buttonStyle(RowStyle()).help("打开「就差两行」，按目标页数优化已有 DOCX")
                 if let info = model.collection {
                     Divider().padding(.horizontal, 8).padding(.vertical, 16)
                     CollectionRow(info: info).padding(.horizontal, 8)

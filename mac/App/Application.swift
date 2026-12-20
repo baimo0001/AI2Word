@@ -79,6 +79,12 @@ struct AI2Word: App {
         .windowResizability(.contentMinSize)
         .commands { AppCommands(model: delegate.model) }
 
+        Window("就差两行", id: "onemorepage") {
+            OneMorePageView(tool: delegate.model.pageTool).environmentObject(delegate.model)
+        }
+        .defaultSize(width: 880, height: 650)
+        .windowResizability(.contentMinSize)
+
         MenuBarExtra {
             StatusMenu().environmentObject(delegate.model)
         } label: {
@@ -122,6 +128,7 @@ struct StatusMenu: View {
         ExportCommands(model: model)
         Button("粘贴编辑…", action: model.manual).disabled(!model.canExport)
         Button("导入文件…") { model.importFile() }.disabled(!model.canExport)
+        Button("就差两行…") { model.oneMorePage() }
         Menu("排版模板") { TemplateCommands(model: model) }.disabled(!model.canExport)
         Divider()
         if let collection = model.collection {
@@ -140,6 +147,7 @@ struct AppCommands: Commands {
         CommandGroup(replacing: .newItem) {
             Button("粘贴编辑…", action: model.manual).keyboardShortcut("n").disabled(!model.canExport)
             Button("导入文件…") { model.importFile() }.keyboardShortcut("o").disabled(!model.canExport)
+            Button("就差两行…") { model.oneMorePage() }.keyboardShortcut("o", modifiers: [.command, .shift])
             Divider()
             ExportCommands(model: model)
             Button("打开最近导出的文档") { model.open(model.lastFile) }.disabled(model.lastFile == nil)

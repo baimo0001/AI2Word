@@ -2,16 +2,22 @@
 
 将 AI 回答、网页选区或 Markdown 文件排成可编辑的 Word 文档。支持中文字体、分级标题、公式、表格、代码块和多条回答合集。浏览器扩展和桌面版都在本机转换，可以独立使用。
 
-[下载 v1.0.0](https://github.com/baimo0001/AI2Word/releases/tag/v1.0.0) · [插件安装与使用](extension/README.md) · [试用 Markdown 示例](examples/一元线性回归.md) · [测试范围](docs/验证记录.md) · [MIT 许可](LICENSE)
+[下载桌面版 v1.1.0](https://github.com/baimo0001/AI2Word/releases/tag/v1.1.0) · [插件安装与使用](extension/README.md) · [试用 Markdown 示例](examples/一元线性回归.md) · [测试范围](docs/验证记录.md) · [MIT 许可](LICENSE)
 
 | 选择适合你的版本 | 下载与使用 |
 | --- | --- |
 | Chrome、Edge | [通用扩展 ZIP](https://github.com/baimo0001/AI2Word/releases/download/v1.0.0/AI2Word-WebExtension.zip) 解压后，在扩展管理页开启开发者模式，加载包含 `manifest.json` 的目录。 |
 | Mac 上的 Safari | 在 Safari 开发者设置中临时添加上述通用 ZIP，或下载 [Safari 开发版容器](https://github.com/baimo0001/AI2Word/releases/download/v1.0.0/AI2Word-Safari-macOS-arm64.zip)（Apple 芯片，本地签名）。[安装条件与时限](extension/README.md#安装) |
-| Apple 芯片 Mac 桌面版 | [桌面版 ZIP](https://github.com/baimo0001/AI2Word/releases/download/v1.0.0/AI2Word-macOS-arm64.zip) 解压后打开 AI2Word.app，支持全局快捷键、菜单栏和持续追加到同一份文档。 |
+| Apple 芯片 Mac 桌面版 | [桌面版 ZIP](https://github.com/baimo0001/AI2Word/releases/download/v1.1.0/AI2Word-macOS-arm64.zip) 解压后打开 AI2Word.app，支持全局快捷键、持续追加到同一份文档和「就差两行」。 |
 | Windows、Linux 及其他源码用户 | 从下文的 [Python 运行说明](#用-python-运行) 开始。 |
 
 <p align="center"><img src="docs/images/extension.png" width="29%" alt="插件中的单篇预览和四种模板"> <img src="docs/images/mac.png" width="69%" alt="桌面版 A4 模板预览和导出操作"></p>
+
+## 就差两行 · OneMorePage
+
+已有的 Word 文档多出几行时，打开 **就差两行**，选一份 `.docx`，设置目标页数和允许调整的范围。程序在本机用 LibreOffice 逐次渲染，找到恰好符合页数的方案后，再检查正文完整性并复核分页，另存可编辑的 Word 副本。默认保留字号。
+
+Mac 上可以把 DOCX 直接拖到 AI2Word 窗口，切换原文和副本查看实际分页。此功能需要本机可用的 LibreOffice，Word 的分页可能因字体和排版引擎而不同。[使用说明、参数与测试方法](docs/就差两行.md)
 
 ## 在浏览器中使用
 
@@ -23,7 +29,7 @@
 
 ## 在 Mac 上使用
 
-解压桌面版 ZIP，打开 **AI2Word.app**。应用采用 SwiftUI 和 AppKit，面向 Apple 芯片 Mac（macOS 14 或更高版本）。内置 Python、Pandoc 和 python-docx。请先退出旧版，避免快捷键被占用。运行无需联网、登录、AI API 或额外安装依赖。应用使用本地签名，未做 Apple 公证。首次保存时，如果 macOS 询问是否允许访问“下载”文件夹，可以授权或在右上角更改保存位置。
+解压桌面版 ZIP，打开 **AI2Word.app**。应用采用 SwiftUI 和 AppKit，面向 Apple 芯片 Mac（macOS 14 或更高版本）。内置 Python、Pandoc 和 python-docx。请先退出旧版，避免快捷键被占用。导出和合集功能无需联网、登录、AI API 或额外安装依赖。应用使用本地签名，未做 Apple 公证。首次保存时，如果 macOS 询问是否允许访问“下载”文件夹，可以授权或在右上角更改保存位置。
 
 1. 在侧栏选择模板。双击右侧 A4 纸样可放大或恢复整页，使用“编辑模板”对照纸样修改设置。窄窗口在“导出”和“预览”之间切换。纸样使用示例文字。
 2. 在 ChatGPT、Claude、Gemini 或 DeepSeek 中复制回答。优先使用能保留 Markdown 源码的复制按钮。
@@ -116,4 +122,4 @@ AI2WORD_PANDOC=/path/to/pandoc PYTHON="$VIRTUAL_ENV/bin/python" bash mac/build.s
 
 ## 开源许可
 
-AI2Word 自有代码采用 [MIT 许可证](LICENSE)。第三方组件保留各自的许可。桌面版说明见 [mac/notices](mac/notices/NOTICE.txt)，随包分发的独立 Pandoc 3.9 可执行文件对应的[上游源码](https://github.com/baimo0001/AI2Word/releases/download/v1.0.0/pandoc-3.9-source.tar.gz)也随版本提供。浏览器扩展的依赖声明收录于压缩包中的 `LICENSES.txt`。
+AI2Word 自有代码采用 [MIT 许可证](LICENSE)。第三方组件保留各自的许可。桌面版说明见 [mac/notices](mac/notices/NOTICE.txt)，随包分发的独立 Pandoc 3.9 可执行文件对应的[上游源码](https://github.com/baimo0001/AI2Word/releases/download/v1.1.0/pandoc-3.9-source.tar.gz)也随版本提供。浏览器扩展的依赖声明收录于压缩包中的 `LICENSES.txt`。

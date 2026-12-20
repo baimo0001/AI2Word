@@ -40,6 +40,7 @@ struct Request: Encodable {
     var output: String?
     var text: String?
     var base: String?
+    var pageJob: PageJob?
 
     init(_ action: String, mode: String? = nil, template: Template? = nil, output: String? = nil,
          text: String? = nil, base: String? = nil) {
@@ -57,6 +58,7 @@ struct Reply: Decodable {
     let presets: [Template]?
     let collection: CollectionInfo?
     let result: Document?
+    let pagination: PageReport?
     let finished, error, collectionError: String?
 }
 
@@ -85,7 +87,7 @@ enum Engine {
         exit(1)
     }
 
-    static func call(_ request: Request) throws -> Reply {
+    static func call(_ request: Request, progress: ((PageProgress) -> Void)? = nil) throws -> Reply {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: command[0])
         process.arguments = Array(command.dropFirst()) + ["--mac-request"]
@@ -96,9 +98,24 @@ enum Engine {
         try process.run()
         try input.fileHandleForWriting.write(contentsOf: data)
         try input.fileHandleForWriting.close()
-        let response = try output.fileHandleForReading.readToEnd()
+        // Page jobs can emit one JSON progress event per line before the final reply.
+        var response = Data()
+        while true {
+            let chunk = output.fileHandleForReading.availableData
+            if chunk.isEmpty { break }
+            response.append(chunk)
+            if request.pageJob != nil {
+                while let newline = response.firstIndex(of: 10) {
+                    let line = response.prefix(upTo: newline)
+                    if let event = try? JSONDecoder().decode(PageProgress.self, from: line) {
+                        progress?(event)
+                    }
+                    response.removeSubrange(...newline)
+                }
+            }
+        }
         process.waitUntilExit()
-        guard process.terminationStatus == 0, let response,
+        guard process.terminationStatus == 0,
               let reply = try? JSONDecoder().decode(Reply.self, from: response) else {
             throw EngineError(message: "无法连接本机排版引擎。请重新打开应用。")
         }

@@ -28,6 +28,14 @@ def cli(args=None):
     ap.add_argument("--version", action="version", version=__version__)
     sub = ap.add_subparsers(dest="action", required=True)
     sub.add_parser("gui", help="启动桌面版和全局快捷键")
+    pages = sub.add_parser("optimize", help="就差两行 · 实测 DOCX 页数，按目标另存副本",
+                           description="只指定文件时检查原文。指定范围时仅调整列出的参数，省略全部范围时保留字号。")
+    pages.add_argument("input", type=Path, help="已有 .docx 文档")
+    pages.add_argument("--pages", "--target", type=int, help="精确目标页数")
+    pages.add_argument("-o", "--output", type=Path, help="副本路径，默认另存到原文旁")
+    for key, detail in (("line", "倍数行距"), ("before", "段前间距（磅）"), ("after", "段后间距（磅）"),
+                        ("margin", "四边页边距（厘米）"), ("size", "正文字号（磅）")):
+        pages.add_argument("--" + key, type=float, nargs=2, metavar=("MIN", "MAX"), help=detail)
     for action, detail in (("export", "导出新文档"), ("append", "连续追加到合集"),
                            ("undo", "撤销合集最后一条"), ("rebuild", "重新排版当前合集"),
                            ("finish", "结束合集，保留 Word 文档，清除本地合集记录"),
@@ -48,6 +56,15 @@ def cli(args=None):
         from ai2word.gui import launch
         return launch()
     try:
+        if a.action == "optimize":
+            from ai2word.onemorepage import optimize
+            from ai2word.onemorepage.search import PARAMETERS
+            ranges = {key: getattr(a, key) for key in PARAMETERS if getattr(a, key)}
+            if a.pages is None and (ranges or a.output):
+                pages.error("设置范围或输出文件时请指定 --pages。")
+            report = optimize(a.input, a.pages, ranges=ranges or None, output=a.output)
+            print(json.dumps(asdict(report), ensure_ascii=False, default=str))
+            return 2 if report.status == "unmatched" else 0
         settings = Settings()
         exporter = Exporter(settings)
         if a.action == "settings":

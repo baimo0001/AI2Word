@@ -57,6 +57,8 @@ final class Workspace: ObservableObject {
 
     weak var window: NSWindow?
     var openMainWindow: (() -> Void)?
+    var openPageWindow: (() -> Void)?
+    lazy var pageTool = PageTool(workspace: self)
     var fitScale: CGFloat = 0.65
     func adjustZoom(_ direction: Int) {
         let levels: [CGFloat] = [0.25, 0.33, 0.50, 0.67, 0.75, 1, 1.25, 1.5, 2, 2.5, 3]
@@ -99,11 +101,15 @@ final class Workspace: ObservableObject {
         if let error = reply.collectionError { warn(error) }
     }
 
-    private func perform(_ request: Request, failure: ((String) -> Void)? = nil,
-                         finish: @escaping (Reply?) -> Void) {
+    func perform(_ request: Request, failure: ((String) -> Void)? = nil,
+                 progress: ((PageProgress) -> Void)? = nil, finish: @escaping (Reply?) -> Void) {
         pending += 1
-        work.async {
-            let response = Result { try Engine.call(request) }
+        // Independent page jobs never own the collection lock or block clipboard exports.
+        let queue = request.pageJob == nil ? work : DispatchQueue.global(qos: .userInitiated)
+        queue.async {
+            let response = Result { try Engine.call(request) { event in
+                DispatchQueue.main.async { progress?(event) }
+            } }
             DispatchQueue.main.async {
                 self.pending -= 1
                 switch response {
@@ -121,6 +127,7 @@ final class Workspace: ObservableObject {
     }
 
     func prepareToQuit() -> NSApplication.TerminateReply {
+        pageTool.stop()
         guard pending > 0 else { return .terminateNow }
         quitting = true
         return .terminateLater
@@ -248,8 +255,20 @@ final class Workspace: ObservableObject {
         showDraft = true
     }
 
+    func oneMorePage(_ file: URL? = nil) {
+        openPageWindow?()
+        NSApp.activate(ignoringOtherApps: true)
+        if let file { pageTool.inspect(file) }
+    }
+
+    func rememberCopy(_ file: URL) { lastFile = file }
+
     func importFile(_ dropped: URL? = nil) {
         guard ready, editing == nil else { return }
+        if let dropped, dropped.pathExtension.lowercased() == "docx" {
+            oneMorePage(dropped)
+            return
+        }
         reveal()
         let url: URL
         if let dropped { url = dropped }

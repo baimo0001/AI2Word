@@ -1,5 +1,5 @@
 """AI2Word — an offline Markdown to Word exporter."""
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 
 
 class ExportError(Exception):

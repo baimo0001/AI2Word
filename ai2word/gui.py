@@ -110,7 +110,8 @@ class Window(QMainWindow):
         self.location = button(" 保存位置", self.folder_menu, "flat", "folder", "#516480")
         self.location.setToolTip(str(self.cfg.output))
         top = row(brand_icon, label("AI2Word", "brand"), 4, label("AI 回答一键导出 Word"),
-                  None, label("●  本地运行", "green"), 3, self.location, spacing=10)
+                  None, button("就差两行…", self.one_more_page, "secondary"),
+                  label("●  本地运行", "green"), 3, self.location, spacing=10)
         top.setContentsMargins(27, 0, 24, 0)
         header.setLayout(top)
         header.setFixedHeight(74)
@@ -221,6 +222,7 @@ class Window(QMainWindow):
             self.menu.addAction(title + ("    " + KEYS[key] if key not in self.keys.unavailable else ""),
                                 lambda checked=False, k=key: self.from_clip(k))
         self.tray_collection = self.menu.addAction("打开当前合集", self.open_collection)
+        self.menu.addAction("就差两行…", self.one_more_page)
         presets = self.menu.addMenu("排版模板")
         self.menu_modes = {}
         for k, t in self.cfg.templates.items():
@@ -403,6 +405,13 @@ class Window(QMainWindow):
                 self.status("合集已结束，Word 文件已保留。", "ok")
             except (ExportError, OSError) as err:
                 self.status(str(err), "bad")
+
+    def one_more_page(self):
+        from .page_dialog import PageDialog
+        self.reveal()
+        dialog = PageDialog(self)
+        dialog.exec()
+        dialog.deleteLater()
 
     def folder_menu(self):
         menu = QMenu(self)

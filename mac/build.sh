@@ -26,9 +26,16 @@ bash mac/compile.sh "$APP/Contents/MacOS/AI2Word"
 PLIST="$APP/Contents/Info.plist"
 "$PYTHON" - "$PLIST" <<'PY'
 from pathlib import Path
-import plistlib, sys, subprocess, tempfile
+import os, plistlib, sys, subprocess, tempfile
 from ai2word import __version__
 p = Path(sys.argv[1])
+# Optional private build hint for Finder, whose PATH may differ from the shell.
+if hint := os.environ.get("AI2WORD_LOCAL_SOFFICE"):
+    exe = Path(hint).expanduser().absolute()
+    if not exe.is_file() or not os.access(exe, os.X_OK):
+        raise SystemExit("AI2WORD_LOCAL_SOFFICE 需要指向本机可执行的 soffice。")
+    location = "~/" + str(exe.relative_to(Path.home())) if exe.is_relative_to(Path.home()) else str(exe)
+    (p.parent / "Resources" / "soffice-path.txt").write_text(location, encoding="utf-8")
 info = plistlib.loads(p.read_bytes())
 info.update(CFBundleShortVersionString=__version__, CFBundleVersion=__version__,
             NSHighResolutionCapable=True, CFBundleDevelopmentRegion="zh_CN", LSMinimumSystemVersion="14.0",
